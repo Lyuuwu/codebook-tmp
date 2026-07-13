@@ -1,0 +1,55 @@
+\subsubsection*{Congruence Rules}
+\[
+a\equiv b\pmod m\iff m\mid(a-b).
+\]
+\[
+\operatorname{norm}(a)=((a\bmod m)+m)\bmod m.
+\]
+加、減、乘與非負整數次方都可先取模。只有當
+$\gcd(b,m)=1$ 時才能以 $b^{-1}$ 取代除以 $b$。
+
+\subsubsection*{Fast Power and Inverse}
+若 $p$ 為質數且 $p\nmid a$，費馬小定理給出
+$a^{p-1}\equiv1\pmod p$，因此 $a^{-1}\equiv a^{p-2}\pmod p$。
+一般模數則用 exgcd，逆元存在若且唯若 $\gcd(a,m)=1$。
+\begin{lstlisting}[numbers=none]
+ll mod_pow(ll a,ll e,ll mod) {
+    ll r = 1 % mod;
+    for (a = (a % mod + mod) % mod; e; e >>= 1) {
+        if (e & 1) r = (__int128)r * a % mod;
+        a = (__int128)a * a % mod;
+    }
+    return r;
+}
+ll mod_inv(ll a,ll mod) {
+    ll x, y;
+    a = (a % mod + mod) % mod;
+    ll g = exgcd(a, mod, x, y);
+    return g == 1 ? (x % mod + mod) % mod : -1;
+}
+\end{lstlisting}
+
+\subsubsection*{Linear Congruence}
+$ax\equiv b\pmod m$ 有解若且唯若 $g=\gcd(a,m)$ 整除 $b$。
+約去 $g$ 後可在模 $m/g$ 下用逆元求一個解；模 $m$ 共有 $g$ 個解。
+
+\subsubsection*{Chinese Remainder Theorem}
+若模數 $m_i$ 兩兩互質，令 $M=\prod m_i$、$M_i=M/m_i$，則
+\[
+x\equiv\sum_i a_iM_i(M_i^{-1}\bmod m_i)\pmod M.
+\]
+兩式合併版也支援非互質模數；回傳的第二項為 $-1$ 表示無解。
+\begin{lstlisting}[numbers=none]
+pair<ll,ll> crt(ll a1,ll m1,
+                ll a2,ll m2) {
+    ll x, y, g = exgcd(m1, m2, x, y);
+    ll d = a2 - a1;
+    if (d % g != 0) return {0, -1};
+    ll mod = m2 / g;
+    ll k = (__int128)(d / g) * x % mod;
+    ll lcm = m1 / g * m2; // must fit in ll
+    ll ans = (a1 + (__int128)m1 * k) % lcm;
+    if (ans < 0) ans += lcm;
+    return {ans, lcm};
+}
+\end{lstlisting}

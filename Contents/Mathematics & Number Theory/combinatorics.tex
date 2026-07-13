@@ -1,0 +1,55 @@
+\subsubsection*{Permutations and Combinations}
+\[
+P(n,k)=\frac{n!}{(n-k)!}.
+\]
+\[
+\binom nk=\frac{n!}{k!(n-k)!}=\binom n{n-k}.
+\]
+\begin{align*}
+\binom nk&=\binom{n-1}k+\binom{n-1}{k-1},\\
+\sum_{k=0}^n\binom nk&=2^n,\\
+\sum_{k=0}^nk\binom nk&=n2^{n-1}.
+\end{align*}
+質數模數且 $0\le n<\mathrm{mod}$ 時，預處理後可 $O(1)$ 查詢組合數。
+\begin{lstlisting}[numbers=none]
+vector<ll> fact, ifact;
+void init_comb(int n, ll mod) {
+    fact.assign(n + 1, 1);
+    ifact.assign(n + 1, 1);
+    for (int i = 1; i <= n; ++i)
+        fact[i] = (__int128)fact[i - 1] * i % mod;
+    ifact[n] = mod_pow(fact[n], mod - 2, mod);
+    for (int i = n; i; --i)
+        ifact[i - 1] = (__int128)ifact[i] * i % mod;
+}
+ll C(int n, int k, ll mod) {
+    if (k < 0 || k > n) return 0;
+    ll ans = (__int128)fact[n] * ifact[k] % mod;
+    return (__int128)ans * ifact[n - k] % mod;
+}
+\end{lstlisting}
+
+\subsubsection*{Stars and Bars}
+\begin{align*}
+x_1+\cdots+x_k=n,\ x_i\ge0 &: \binom{n+k-1}{k-1},\\
+x_i\ge1 &: \binom{n-1}{k-1}.
+\end{align*}
+
+\subsubsection*{Inclusion--Exclusion}
+\begin{align*}
+\left|\bigcup_{i=1}^n A_i\right|
+={}&\sum_i|A_i|-\sum_{i<j}|A_i\cap A_j|\\
+&+\cdots+(-1)^{n-1}|A_1\cap\cdots\cap A_n|.
+\end{align*}
+
+\subsubsection*{Catalan and Derangement}
+\begin{align*}
+C_n&=\frac1{n+1}\binom{2n}n,\qquad C_0=1,\\
+C_{n+1}&=\frac{4n+2}{n+2}C_n.
+\end{align*}
+Catalan：合法括號序列、凸多邊形三角剖分、二元樹。
+錯排數 $D_0=1,D_1=0$，且
+\begin{align*}
+D_n&=(n-1)(D_{n-1}+D_{n-2}),\\
+D_n&=nD_{n-1}+(-1)^n.
+\end{align*}

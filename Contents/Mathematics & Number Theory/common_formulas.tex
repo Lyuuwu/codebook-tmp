@@ -1,0 +1,42 @@
+\subsubsection*{Arithmetic and Geometric Series}
+\[
+\sum_{k=1}^{n}\bigl(a+(k-1)d\bigr)
+=\frac n2\bigl(2a+(n-1)d\bigr).
+\]
+\[
+\sum_{k=0}^{n-1}ar^k=
+\begin{cases}
+a\dfrac{r^n-1}{r-1},&r\ne1,\\
+an,&r=1.
+\end{cases}
+\]
+\[
+\sum_{k=0}^{\infty}ar^k=\frac a{1-r}\qquad(|r|<1).
+\]
+
+\subsubsection*{Power Sums}
+\[
+\begin{aligned}
+\sum_{k=1}^{n}k&=\frac{n(n+1)}2,\\
+\sum_{k=1}^{n}k^2&=\frac{n(n+1)(2n+1)}6,
+\end{aligned}
+\]
+\[
+\sum_{k=1}^{n}k^3=\left(\frac{n(n+1)}2\right)^2.
+\]
+
+\subsubsection*{Floor-Quotient Blocks}
+$\lfloor n/i\rfloor$ 只有 $O(\sqrt n)$ 種值。固定左端 $l$ 時，
+相同商 $q=\lfloor n/l\rfloor$ 的最大右端為 $r=\lfloor n/q\rfloor$。
+\begin{lstlisting}[numbers=none]
+for (ll l = 1, r; l <= n; l = r + 1) {
+    ll q = n / l;
+    r = n / q;
+    // i in [l, r] all satisfy n / i == q
+}
+\end{lstlisting}
+常用恆等式：
+\[
+\sum_{i=1}^{n}\left\lfloor\frac ni\right\rfloor
+=\sum_{i=1}^{n}\tau(i).
+\]

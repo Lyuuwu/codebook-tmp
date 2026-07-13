@@ -1,0 +1,39 @@
+\subsubsection*{Euler Formula}
+平面圖包含外部面。連通時 $V-E+F=2$；若有 $C$ 個連通分量，
+\[
+V-E+F=1+C.
+\]
+
+\subsubsection*{Shoelace Formula}
+頂點依順／逆時針排列，$p_n=p_0$：
+\[
+2A=\left|\sum_{i=0}^{n-1}(x_iy_{i+1}-y_ix_{i+1})\right|.
+\]
+\begin{lstlisting}[numbers=none]
+struct P { ll x, y; };
+__int128 area2(const vector<P>& p) {
+    __int128 s = 0;
+    int n = p.size();
+    for (int i = 0; i < n; ++i) {
+        int j = (i + 1) % n;
+        s += (__int128)p[i].x * p[j].y
+           - (__int128)p[i].y * p[j].x;
+    }
+    return s < 0 ? -s : s;
+}
+\end{lstlisting}
+
+\subsubsection*{Lattice Points and Pick's Theorem}
+整數點線段兩端皆計入時，格點數為
+\[
+\gcd(|\Delta x|,|\Delta y|)+1.
+\]
+簡單格點多邊形的邊界格點數可避免重複端點地寫成
+\[
+B=\sum_i\gcd(|x_{i+1}-x_i|,|y_{i+1}-y_i|).
+\]
+若 $I$ 為內部格點數、$B$ 為邊界格點數，則 Pick 定理為
+\[
+A=I+\frac B2-1,\qquad
+I=\frac{2A-B+2}{2}.
+\]

@@ -1,0 +1,58 @@
+\subsubsection*{Sieve of Eratosthenes}
+列出 $[2,n]$ 的質數，時間 $O(n\log\log n)$、空間 $O(n)$。
+\begin{lstlisting}[numbers=none]
+vector<int> sieve(int n) {
+    vector<bool> ok(n + 1, true);
+    ok[0] = false;
+    if (n >= 1) ok[1] = false;
+    for (ll i = 2; i * i <= n; ++i)
+        if (ok[i])
+            for (ll j = i * i; j <= n; j += i)
+                ok[j] = false;
+    vector<int> ps;
+    for (int i = 2; i <= n; ++i) if (ok[i]) ps.push_back(i);
+    return ps;
+}
+\end{lstlisting}
+
+\subsubsection*{Prime Factorization}
+若 $n=\prod p_i^{e_i}$，則正因數個數與總和分別為
+\[
+\tau(n)=\prod_i(e_i+1),\qquad
+\sigma(n)=\prod_i\frac{p_i^{e_i+1}-1}{p_i-1}.
+\]
+\begin{lstlisting}[numbers=none]
+vector<pair<ll,int>> factorize(ll n) {
+    vector<pair<ll,int>> f;
+    for (ll p = 2; p <= n / p; ++p) if (n % p == 0) {
+        int e = 0;
+        while (n % p == 0) n /= p, ++e;
+        f.push_back({p, e});
+    }
+    if (n > 1) f.push_back({n, 1});
+    return f;
+}
+\end{lstlisting}
+
+\subsubsection*{Euler Totient and M\"obius}
+\[
+\varphi(n)=n\prod_{p\mid n}\left(1-\frac1p\right),\qquad
+\sum_{d\mid n}\varphi(d)=n.
+\]
+Euler 定理：若 $\gcd(a,n)=1$，則 $a^{\varphi(n)}\equiv1\pmod n$。
+\begin{lstlisting}[numbers=none]
+ll phi(ll n) {
+    ll ans = n;
+    for (ll p = 2; p <= n / p; ++p) if (n % p == 0) {
+        while (n % p == 0) n /= p;
+        ans = ans / p * (p - 1);
+    }
+    if (n > 1) ans = ans / n * (n - 1);
+    return ans;
+}
+\end{lstlisting}
+$\mu(1)=1$；若 $n$ 含平方質因數則 $\mu(n)=0$，否則
+$\mu(n)=(-1)^k$，其中 $k$ 是不同質因數個數。且
+\[
+\sum_{d\mid n}\mu(d)=[n=1].
+\]
