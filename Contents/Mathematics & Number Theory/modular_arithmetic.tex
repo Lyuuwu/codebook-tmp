@@ -29,6 +29,30 @@ ll mod_inv(ll a,ll mod) {
 }
 \end{lstlisting}
 
+\subsubsection*{Exponent Cycles}
+若 $\gcd(a,m)=1$，指數可對 Euler 函數或更小的 Carmichael 函數取模：
+\[
+a^x\equiv a^{\,x\bmod\lambda(m)}\pmod m,\qquad x\ge0.
+\]
+若 $m=\prod_i p_i^{k_i}$，則
+\begin{align*}
+\lambda(m)&=\operatorname{lcm}_i\lambda(p_i^{k_i}),\\
+\lambda(p^k)&=
+\begin{cases}
+2^{k-2},&p=2,\ k\ge3,\\
+\varphi(p^k),&\text{otherwise}.
+\end{cases}
+\end{align*}
+乘法階
+\[
+\operatorname{ord}_m(a)=\min\{t>0:a^t\equiv1\pmod m\}
+\]
+滿足 $\operatorname{ord}_m(a)\mid\lambda(m)\mid\varphi(m)$，且
+$a^x\equiv a^y\pmod m$ 若且唯若
+$x\equiv y\pmod{\operatorname{ord}_m(a)}$（$x,y\ge0$）。
+若 $\gcd(a,m)\ne1$，不可直接對 $\varphi(m)$ 或 $\lambda(m)$ 降冪；
+通常先處理各質數冪模數，再用 CRT 合併。
+
 \subsubsection*{Linear Congruence}
 $ax\equiv b\pmod m$ 有解若且唯若 $g=\gcd(a,m)$ 整除 $b$。
 約去 $g$ 後可在模 $m/g$ 下用逆元求一個解；模 $m$ 共有 $g$ 個解。
