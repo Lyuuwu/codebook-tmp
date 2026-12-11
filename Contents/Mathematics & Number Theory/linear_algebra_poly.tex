@@ -1,0 +1,131 @@
+\subsubsection*{Matrix Exponentiation}
+$O(n^3\log e)$ 矩陣快速冪（線性遞推、圖上定長路徑計數）。
+\begin{lstlisting}[numbers=none]
+struct Mat {
+    int n; ll mod;
+    vector<vector<ll>> a;
+    Mat(int n, ll mod, ll diag = 0)
+        : n(n), mod(mod), a(n, vector<ll>(n, 0)) {
+        for (int i = 0; i < n; ++i) a[i][i] = diag % mod;
+    }
+    Mat operator*(const Mat &o) const {
+        Mat r(n, mod);
+        for (int i = 0; i < n; ++i)
+            for (int k = 0; k < n; ++k) if (a[i][k])
+                for (int j = 0; j < n; ++j)
+                    r.a[i][j] = (r.a[i][j] + a[i][k] * o.a[k][j]) % mod;
+        return r;
+    }
+};
+Mat mat_pow(Mat a, ll e) {
+    Mat r(a.n, a.mod, 1);
+    for (; e; e >>= 1, a = a * a) if (e & 1) r = r * a;
+    return r;
+}
+\end{lstlisting}
+
+\subsubsection*{XOR Basis (Linear Basis)}
+維護 $60$-bit 異或線性基：$O(\log V)$ 插入、查最大異或與第 $k$ 小非零異或。
+\begin{lstlisting}[numbers=none]
+struct XorBasis {
+    static constexpr int B = 60;
+    ll b[B] = {};
+    bool insert(ll x) {
+        for (int i = B - 1; i >= 0; --i) {
+            if (!((x >> i) & 1)) continue;
+            if (!b[i]) { b[i] = x; return true; }
+            x ^= b[i];
+        }
+        return false;
+    }
+    ll max_xor(ll x = 0) const {
+        for (int i = B - 1; i >= 0; --i)
+            if ((x ^ b[i]) > x) x ^= b[i];
+        return x;
+    }
+    // Rebuild reduced echelon form for k-th smallest (1-indexed)
+    vector<ll> build_kth() {
+        vector<ll> v;
+        for (int i = 0; i < B; ++i) {
+            if (!b[i]) continue;
+            for (int j = i + 1; j < B; ++j)
+                if ((b[j] >> i) & 1) b[j] ^= b[i];
+            v.push_back(b[i]);
+        }
+        return v; // kth: xor v[i] for bit i set in k
+    }
+};
+\end{lstlisting}
+
+\subsubsection*{Gaussian Elimination (Real \& Mod $p$)}
+解 $Ax=b$，回傳解空間狀態：$0$ 無解、$1$ 唯一解、$2$ 無限多解。
+\begin{lstlisting}[numbers=none]
+int gauss_real(vector<vector<double>> a, vector<double> &ans) {
+    int n = a.size(), m = a[0].size() - 1, row = 0;
+    vector<int> where(m, -1);
+    for (int col = 0; col < m && row < n; ++col) {
+        int sel = row;
+        for (int i = row; i < n; ++i)
+            if (fabs(a[i][col]) > fabs(a[sel][col])) sel = i;
+        if (fabs(a[sel][col]) < 1e-9) continue;
+        swap(a[sel], a[row]); where[col] = row;
+        for (int i = 0; i < n; ++i) if (i != row) {
+            double c = a[i][col] / a[row][col];
+            for (int j = col; j <= m; ++j) a[i][j] -= a[row][j] * c;
+        }
+        ++row;
+    }
+    ans.assign(m, 0);
+    for (int i = 0; i < m; ++i)
+        if (where[i] != -1) ans[i] = a[where[i]][m] / a[where[i]][i];
+    for (int i = 0; i < n; ++i) {
+        double sum = 0;
+        for (int j = 0; j < m; ++j) sum += ans[j] * a[i][j];
+        if (fabs(sum - a[i][m]) > 1e-7) return 0;
+    }
+    for (int i = 0; i < m; ++i) if (where[i] == -1) return 2;
+    return 1;
+}
+\end{lstlisting}
+模質數版將 \texttt{fabs(...) < 1e-9} 改為 \texttt{== 0}、除法改乘 \texttt{mod\_pow(x, mod - 2, mod)} 並隨時取模即可。
+
+\subsubsection*{NTT (Mod $998244353$, $g=3$)}
+常用 NTT 模數：$998244353 = 119\cdot 2^{23}+1\ (g=3)$、$167772161\ (g=3)$、$469762049\ (g=3)$。
+\begin{lstlisting}[numbers=none]
+const ll NTT_MOD = 998244353, NTT_G = 3;
+void ntt(vector<ll> &a, bool inv) {
+    int n = a.size();
+    for (int i = 1, j = 0; i < n; ++i) {
+        int bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) swap(a[i], a[j]);
+    }
+    for (int len = 2; len <= n; len <<= 1) {
+        ll wlen = mod_pow(NTT_G, (NTT_MOD - 1) / len, NTT_MOD);
+        if (inv) wlen = mod_pow(wlen, NTT_MOD - 2, NTT_MOD);
+        for (int i = 0; i < n; i += len) {
+            ll w = 1;
+            for (int j = 0; j < len / 2; ++j) {
+                ll u = a[i + j], v = a[i + j + len / 2] * w % NTT_MOD;
+                a[i + j] = (u + v) % NTT_MOD;
+                a[i + j + len / 2] = (u - v + NTT_MOD) % NTT_MOD;
+                w = w * wlen % NTT_MOD;
+            }
+        }
+    }
+    if (inv) {
+        ll inv_n = mod_pow(n, NTT_MOD - 2, NTT_MOD);
+        for (ll &x : a) x = x * inv_n % NTT_MOD;
+    }
+}
+vector<ll> poly_mul(vector<ll> a, vector<ll> b) {
+    int sz = a.size() + b.size() - 1, n = 1;
+    while (n < sz) n <<= 1;
+    a.resize(n); b.resize(n);
+    ntt(a, false); ntt(b, false);
+    for (int i = 0; i < n; ++i) a[i] = a[i] * b[i] % NTT_MOD;
+    ntt(a, true); a.resize(sz);
+    return a;
+}
+\end{lstlisting}

@@ -1,0 +1,111 @@
+\subsubsection*{Linear Sieve ($\text{spf}, \varphi, \mu$)}
+$O(n)$ 一次求出質數表、最小質因數 $\mathrm{spf}$、歐拉函數 $\varphi$ 與莫比烏斯函數 $\mu$。
+\begin{lstlisting}[numbers=none]
+vector<int> primes, spf, phi_s, mu_s;
+void linear_sieve(int n) {
+    spf.assign(n + 1, 0); phi_s.assign(n + 1, 0);
+    mu_s.assign(n + 1, 0); primes.clear();
+    phi_s[1] = mu_s[1] = 1;
+    for (int i = 2; i <= n; ++i) {
+        if (!spf[i]) {
+            spf[i] = i; primes.push_back(i);
+            phi_s[i] = i - 1; mu_s[i] = -1;
+        }
+        for (int p : primes) {
+            if (p > spf[i] || 1LL * i * p > n) break;
+            spf[i * p] = p;
+            if (i % p == 0) {
+                phi_s[i * p] = phi_s[i] * p;
+                mu_s[i * p] = 0;
+            } else {
+                phi_s[i * p] = phi_s[i] * (p - 1);
+                mu_s[i * p] = -mu_s[i];
+            }
+        }
+    }
+}
+\end{lstlisting}
+
+\subsubsection*{Miller--Rabin \& Pollard's Rho}
+64-bit 確定性素性測試（底數表覆蓋 $<2^{64}$）與期望 $O(n^{1/4})$ 質因數分解。
+\begin{lstlisting}[numbers=none]
+using u64 = uint64_t;
+using u128 = __uint128_t;
+u64 mul_mod(u64 a, u64 b, u64 m) { return (u128)a * b % m; }
+u64 pow_mod(u64 a, u64 e, u64 m) {
+    u64 r = 1;
+    for (; e; e >>= 1, a = mul_mod(a, a, m))
+        if (e & 1) r = mul_mod(r, a, m);
+    return r;
+}
+bool is_prime(u64 n) {
+    if (n < 2) return false;
+    for (u64 p : {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}) {
+        if (n == p) return true;
+        if (n % p == 0) return false;
+    }
+    u64 d = n - 1, s = 0;
+    while ((d & 1) == 0) d >>= 1, ++s;
+    for (u64 a : {2, 325, 9375, 28178, 450775, 9780504, 1795265022}) {
+        if (a % n == 0) continue;
+        u64 x = pow_mod(a, d, n);
+        if (x == 1 || x == n - 1) continue;
+        bool ok = false;
+        for (u64 r = 1; r < s; ++r) {
+            x = mul_mod(x, x, n);
+            if (x == n - 1) { ok = true; break; }
+        }
+        if (!ok) return false;
+    }
+    return true;
+}
+u64 pollard(u64 n) {
+    if ((n & 1) == 0) return 2;
+    auto f = [&](u64 x, u64 c) { return (mul_mod(x, x, n) + c) % n; };
+    for (u64 c = 1; ; ++c) {
+        u64 x = 2, y = 2, d = 1;
+        while (d == 1) {
+            x = f(x, c); y = f(f(y, c), c);
+            d = std::gcd(x > y ? x - y : y - x, n);
+        }
+        if (d != n) return d;
+    }
+}
+void factor_u64(u64 n, vector<u64> &fac) {
+    if (n == 1) return;
+    if (is_prime(n)) { fac.push_back(n); return; }
+    u64 d = pollard(n);
+    factor_u64(d, fac); factor_u64(n / d, fac);
+}
+\end{lstlisting}
+
+\subsubsection*{BSGS (Discrete Logarithm)}
+求最小非負整數 $x$ 使 $a^x \equiv b \pmod m$（需 $\gcd(a,m)=1$），無解回傳 $-1$，時間 $O(\sqrt{m})$。
+\begin{lstlisting}[numbers=none]
+ll bsgs(ll a, ll b, ll m) {
+    a %= m; b %= m;
+    if (b == 1 || m == 1) return 0;
+    ll n = (ll)sqrt(m) + 1, cur = b;
+    unordered_map<ll, ll> mp;
+    for (ll q = 0; q <= n; ++q) {
+        mp[cur] = q;
+        cur = (__int128)cur * a % m;
+    }
+    ll an = mod_pow(a, n, m), val = 1;
+    for (ll p = 1; p <= n; ++p) {
+        val = (__int128)val * an % m;
+        auto it = mp.find(val);
+        if (it != mp.end()) return p * n - it->second;
+    }
+    return -1;
+}
+\end{lstlisting}
+
+\subsubsection*{Lucas Theorem}
+質數 $p$ 滿足 $\binom{n}{k}\equiv\binom{n\bmod p}{k\bmod p}\binom{\lfloor n/p\rfloor}{\lfloor k/p\rfloor}\pmod p$。
+\begin{lstlisting}[numbers=none]
+ll lucas(ll n, ll k, ll p) { // requires init_comb(p-1, p)
+    if (k == 0) return 1;
+    return C(n % p, k % p, p) * lucas(n / p, k / p, p) % p;
+}
+\end{lstlisting}
